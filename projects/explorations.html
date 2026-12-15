@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-US">
   <head>
     <meta charset="utf-8" />
@@ -78,17 +78,68 @@
   </head>
   <body>
     <div class="page">
-      <a class="home" href="../index.html"><icon-arrow></icon-arrow>Daniel Péger</a>
+      <a class="home" href="../index.html"
+        ><icon-arrow></icon-arrow>Daniel Péger</a
+      >
       <div class="hero" aria-hidden="true"></div>
       <main>
-        <h1>Explorations</h1>
+        <h1>Explorations and side projects</h1>
         <article>
           <p>Various explorations and sketches.</p>
           <p>This page is a placeholder for that collection.</p>
+          <h2>Wheel picker</h2>
+          <p>
+            A 3D drum number picker. Optimized for touch, mobile Safari in
+            particular. Works with horizontal scroll on pointer devices.
+          </p>
+          <div class="experiement-container">
+            <tick-wheel
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              tick-angle="2.4"
+              tick-width="1"
+              drum-radius="180"
+              drum-height="72"
+              perspective="900"
+              aria-label="Reference, 0 to 99"
+            ></tick-wheel>
+          </div>
+          <p>
+            Originally developed as an iOS view, for my coffee app, Ratio, but
+            made a web component too for fun. See
+            <span
+              ><a class="underline" href="https://wheel-picker-puce.vercel.app"
+                >this page</a
+              ><icon-external class="inline"></icon-external
+            ></span>
+            for more variations, and
+            <a
+              class="underline"
+              href="https://github.com/danielpeger/wheel-picker"
+              >find the source here</a
+            >.
+          </p>
+          <h2>Creative Code Budapest site</h2>
+
+          <p>
+            <a class="underline" href="https://www.creativecodebudapest.com"
+              >creativecodebudapest.com</a
+            ><icon-external class="inline"></icon-external>
+          </p>
+          <p>CCBP is a meetup a good friend organizes.</p>
+          <p>
+            Developed with Gatsby and Netlify CMS back in 2019. I remember
+            spending an unreasonable amount of time on the layout grid to make
+            the site responsive the way I wanted.
+          </p>
+          <p>I took most of the photos on the site too.</p>
         </article>
       </main>
     </div>
     <script type="module" src="../icons/icons.js"></script>
+    <script type="module" src="explorations/tick-wheel.js"></script>
     <script type="module" src="../lightbox/lightbox.js"></script>
   </body>
 </html>
