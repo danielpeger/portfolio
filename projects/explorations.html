@@ -69,11 +69,21 @@
       {
         "imports": {
           "three": "https://unpkg.com/three@0.168.0/build/three.module.js",
-          "three/addons/": "https://unpkg.com/three@0.168.0/examples/jsm/"
+          "three/addons/": "https://unpkg.com/three@0.168.0/examples/jsm/",
+          "pixi.js": "https://cdn.jsdelivr.net/npm/pixi.js@8.15.0/dist/pixi.mjs"
         }
       }
     </script>
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.2.6/latin-400.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fontsource/rubik@5.2.6/latin-400.css"
+    />
     <link rel="stylesheet" href="../base.css" />
     <link rel="stylesheet" href="project.css" />
     <script
@@ -98,10 +108,17 @@
       <main>
         <h1>Explorations and side projects</h1>
         <p>
-          Sketches, half-finished projects and experiements I've made over the
-          years.
+          Sketches, half-finished projects and experiements made over the years.
         </p>
         <article class="explo">
+          <h2>Squash and stretch</h2>
+          <p>
+            A ball physics experiment. Try it on mobile, it works with the
+            gyroscope.
+          </p>
+          <div class="exploration-container portrait">
+            <pixi-sketch aria-label="Flick the ball."></pixi-sketch>
+          </div>
           <h2>Ratio</h2>
           <p>
             An iOS app that helps you dial in espresso. Designed and developed
@@ -259,6 +276,10 @@ Scroll me.</pre
     ></script>
     <script type="module" src="explorations/tick-wheel.js"></script>
     <script type="module" src="explorations/scroll-back.js"></script>
+    <script
+      type="module"
+      src="explorations/pixi-sketch/pixi-sketch.js"
+    ></script>
     <script type="module" src="../lightbox/lightbox.js"></script>
   </body>
 </html>

@@ -1,32 +1,6 @@
-import type { Text } from "pixi.js";
+const axesCache = new WeakMap();
 
-export type LocalBounds = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
-export type Obb = {
-  cx: number;
-  cy: number;
-  axX: number;
-  axY: number;
-  ayX: number;
-  ayY: number;
-  hw: number;
-  hh: number;
-};
-
-type AxesCache = {
-  rotation: number;
-  cos: number;
-  sin: number;
-};
-
-const axesCache = new WeakMap<Text, AxesCache>();
-
-export function getRotationAxes(sprite: Text) {
+export function getRotationAxes(sprite) {
   let cache = axesCache.get(sprite);
   if (!cache || cache.rotation !== sprite.rotation) {
     cache = {
@@ -42,7 +16,7 @@ export function getRotationAxes(sprite: Text) {
 // Oriented bounding box (OBB) derived from the sprite's local glyph bounds
 // plus its rotation, so the collision box tracks the rotated visuals exactly
 // instead of using an upright axis-aligned rectangle.
-export function getObb(sprite: Text, bounds: LocalBounds): Obb {
+export function getObb(sprite, bounds) {
   const { cos, sin } = getRotationAxes(sprite);
   const localCenterX = bounds.x + bounds.width / 2;
   const localCenterY = bounds.y + bounds.height / 2;
@@ -62,7 +36,7 @@ export function getObb(sprite: Text, bounds: LocalBounds): Obb {
 // Separating Axis Theorem between two OBBs. Returns the minimum translation
 // vector (unit normal pointing from b toward a) and the penetration depth,
 // or null when they don't overlap.
-export function obbCollision(a: Obb, b: Obb) {
+export function obbCollision(a, b) {
   const axes = [
     { x: a.axX, y: a.axY },
     { x: a.ayX, y: a.ayY },
@@ -95,8 +69,8 @@ export function obbCollision(a: Obb, b: Obb) {
 }
 
 export function restitutionForSpeed(
-  speed: number,
-  high: number,
+  speed,
+  high,
   bounceLow = 0.01,
   bounceFullSpeed = 4,
 ) {
@@ -105,14 +79,7 @@ export function restitutionForSpeed(
   return bounceLow + (high - bounceLow) * eased;
 }
 
-export function isBodySettled(
-  vx: number,
-  vy: number,
-  x: number,
-  y: number,
-  targetX: number,
-  targetY: number,
-) {
+export function isBodySettled(vx, vy, x, y, targetX, targetY) {
   const dx = targetX - x;
   const dy = targetY - y;
   return vx * vx + vy * vy < 0.01 && dx * dx + dy * dy < 0.25;

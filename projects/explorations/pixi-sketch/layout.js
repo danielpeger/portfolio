@@ -1,17 +1,17 @@
 const MD_BREAKPOINT = 768;
 
-function isMobileViewport(viewportWidth: number) {
+function isMobileViewport(viewportWidth) {
   return viewportWidth < MD_BREAKPOINT;
 }
 
 /** Matches `main` body copy: text-lg md:text-base xl:text-xl. */
-export function bodyCopyFontSize(viewportWidth: number): number {
+export function bodyCopyFontSize(viewportWidth) {
   if (viewportWidth < MD_BREAKPOINT) return 18;
   if (viewportWidth < 1280) return 16;
   return 20;
 }
 
-export function scaleFontSize(viewportWidth: number): number {
+export function scaleFontSize(viewportWidth) {
   // Single-column layout: scales up to the md breakpoint.
   if (isMobileViewport(viewportWidth)) {
     if (viewportWidth <= 320) return 66;
@@ -34,7 +34,7 @@ export function scaleFontSize(viewportWidth: number): number {
   return 108;
 }
 
-export function computeLeftOffset(viewportWidth: number): number {
+export function computeLeftOffset(viewportWidth) {
   if (viewportWidth > 1351) return (viewportWidth - 1208) / 2 - 72;
   if (viewportWidth > 1279) return 36;
   if (viewportWidth > 1151) return (viewportWidth - 1008) / 2 - 72;
@@ -43,7 +43,7 @@ export function computeLeftOffset(viewportWidth: number): number {
   return 0;
 }
 
-export function computeRightOffset(viewportWidth: number): number {
+export function computeRightOffset(viewportWidth) {
   if (viewportWidth > 767) return 36;
   if (viewportWidth > 611) return (viewportWidth - 612) / 2;
   return 0;
@@ -65,7 +65,7 @@ const LINE_Y = {
   friend: 0.76,
   im: 0.88,
   dani: 0.94,
-} as const;
+};
 
 // Mobile Y: a touch looser, shifted up, with extra space under Hello.
 const MOBILE_LINE_Y = {
@@ -73,22 +73,15 @@ const MOBILE_LINE_Y = {
   friend: 0.805,
   im: 0.91,
   dani: 0.97,
-} as const;
-
-export type TextLayoutMetrics = {
-  canvasWidth: number;
-  canvasHeight: number;
-  viewportWidth: number;
-  fontSize: number;
 };
 
-function computeAnchor(viewportWidth: number) {
+function computeAnchor(viewportWidth) {
   return isMobileViewport(viewportWidth)
     ? TEXT_SPACING_ANCHOR + 0.02
     : TEXT_SPACING_ANCHOR;
 }
 
-function computeTextSpacingScale(canvasHeight: number) {
+function computeTextSpacingScale(canvasHeight) {
   if (canvasHeight <= TEXT_SPACING_REFERENCE_HEIGHT) return 1;
   const constant = TEXT_SPACING_REFERENCE_HEIGHT / canvasHeight;
   return 1 - TEXT_SPACING_STRENGTH + constant * TEXT_SPACING_STRENGTH;
@@ -96,36 +89,24 @@ function computeTextSpacingScale(canvasHeight: number) {
 
 // Apply the same height-based factor horizontally: as the canvas gets taller,
 // pull each x toward the canvas center so the columns tighten up.
-function computeTextXProximity(
-  x: number,
-  canvasWidth: number,
-  canvasHeight: number,
-) {
+function computeTextXProximity(x, canvasWidth, canvasHeight) {
   const center = canvasWidth / 2;
   return center + (x - center) * computeTextSpacingScale(canvasHeight);
 }
 
-function computeLineY(
-  { canvasHeight, viewportWidth, fontSize }: TextLayoutMetrics,
-  base: number,
-) {
+function computeLineY({ canvasHeight, viewportWidth, fontSize }, base) {
   const anchor = computeAnchor(viewportWidth);
   const scale = computeTextSpacingScale(canvasHeight);
   return (
-    canvasHeight * anchor +
-    (base - anchor) * canvasHeight * scale -
-    fontSize
+    canvasHeight * anchor + (base - anchor) * canvasHeight * scale - fontSize
   );
 }
 
-function lineYBase(
-  viewportWidth: number,
-  key: keyof typeof LINE_Y,
-) {
+function lineYBase(viewportWidth, key) {
   return isMobileViewport(viewportWidth) ? MOBILE_LINE_Y[key] : LINE_Y[key];
 }
 
-export function computeHelloX(m: TextLayoutMetrics) {
+export function computeHelloX(m) {
   const x = computeTextXProximity(
     m.canvasWidth * 0.05 + computeLeftOffset(m.viewportWidth),
     m.canvasWidth,
@@ -134,18 +115,16 @@ export function computeHelloX(m: TextLayoutMetrics) {
   return isMobileViewport(m.viewportWidth) ? x + MOBILE_SIDE_INSET : x;
 }
 
-export function computeFriendX(m: TextLayoutMetrics) {
+export function computeFriendX(m) {
   const x = computeTextXProximity(
-    m.canvasWidth * 0.94 -
-      m.fontSize * 3 -
-      computeRightOffset(m.viewportWidth),
+    m.canvasWidth * 0.94 - m.fontSize * 3 - computeRightOffset(m.viewportWidth),
     m.canvasWidth,
     m.canvasHeight,
   );
   return isMobileViewport(m.viewportWidth) ? x - MOBILE_SIDE_INSET : x;
 }
 
-export function computeImX(m: TextLayoutMetrics) {
+export function computeImX(m) {
   const x = computeTextXProximity(
     m.canvasWidth * 0.12 + computeLeftOffset(m.viewportWidth),
     m.canvasWidth,
@@ -154,22 +133,20 @@ export function computeImX(m: TextLayoutMetrics) {
   return isMobileViewport(m.viewportWidth) ? x + MOBILE_SIDE_INSET : x;
 }
 
-export function computeDaniX(m: TextLayoutMetrics) {
+export function computeDaniX(m) {
   const x = computeTextXProximity(
-    m.canvasWidth -
-      m.fontSize * 2.3 -
-      computeRightOffset(m.viewportWidth),
+    m.canvasWidth - m.fontSize * 2.3 - computeRightOffset(m.viewportWidth),
     m.canvasWidth,
     m.canvasHeight,
   );
   return isMobileViewport(m.viewportWidth) ? x - MOBILE_SIDE_INSET : x;
 }
 
-export const computeHelloY = (m: TextLayoutMetrics) =>
+export const computeHelloY = (m) =>
   computeLineY(m, lineYBase(m.viewportWidth, "hello"));
-export const computeFriendY = (m: TextLayoutMetrics) =>
+export const computeFriendY = (m) =>
   computeLineY(m, lineYBase(m.viewportWidth, "friend"));
-export const computeImY = (m: TextLayoutMetrics) =>
+export const computeImY = (m) =>
   computeLineY(m, lineYBase(m.viewportWidth, "im"));
-export const computeDaniY = (m: TextLayoutMetrics) =>
+export const computeDaniY = (m) =>
   computeLineY(m, lineYBase(m.viewportWidth, "dani"));
