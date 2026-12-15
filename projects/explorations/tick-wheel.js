@@ -196,7 +196,7 @@ const style = `
     background: transparent;
     scroll-timeline-name: --wheel;
     scroll-timeline-axis: inline;
-    cursor: pointer;
+    cursor: ew-resize;
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;

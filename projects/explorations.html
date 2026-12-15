@@ -65,6 +65,14 @@
         ]
       }
     </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.168.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.168.0/examples/jsm/"
+        }
+      }
+    </script>
     <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
     <link rel="stylesheet" href="../base.css" />
     <link rel="stylesheet" href="project.css" />
@@ -75,6 +83,11 @@
       integrity="sha384-tn0+3WympyLDyLwzfn2wDzv3FSd1LMydAE+6/LP4Oju3lb1Zgv3KiTCeTgz5baIx"
       crossorigin="anonymous"
     ></script>
+    <script
+      type="module"
+      blocking="render"
+      src="../progressive-image/progressive-image.js"
+    ></script>
   </head>
   <body>
     <div class="page">
@@ -84,15 +97,28 @@
       <div class="hero" aria-hidden="true"></div>
       <main>
         <h1>Explorations and side projects</h1>
-        <article>
-          <p>Various explorations and sketches.</p>
-          <p>This page is a placeholder for that collection.</p>
+        <p>
+          Sketches, half-finished projects and experiements I've made over the
+          years.
+        </p>
+        <article class="explo">
+          <h2>Ratio</h2>
+          <p>
+            An iOS app that helps you dial in espresso. Designed and developed
+            it as a passion project and to learn SwiftUI. Never released it.
+          </p>
+          <progressive-image
+            src="../assets/ratio"
+            width="512"
+            height="410"
+            alt="Ratio"
+          ></progressive-image>
           <h2>Wheel picker</h2>
           <p>
             A 3D drum number picker. Optimized for touch, mobile Safari in
             particular. Works with horizontal scroll on pointer devices.
           </p>
-          <div class="experiement-container">
+          <div class="exploration-container exploration-container-wheel">
             <tick-wheel
               min="0"
               max="100"
@@ -107,13 +133,13 @@
             ></tick-wheel>
           </div>
           <p>
-            Originally developed as an iOS view, for my coffee app, Ratio, but
-            made a web component too for fun. See
+            Originally developed for Ratio in SwiftUI, but made a web component
+            out of it too for fun. See
             <span
               ><a class="underline" href="https://wheel-picker-puce.vercel.app"
                 >this page</a
-              ><icon-external class="inline"></icon-external
-            ></span>
+              ></span
+            >
             for more variations, and
             <a
               class="underline"
@@ -121,25 +147,118 @@
               >find the source here</a
             >.
           </p>
-          <h2>Creative Code Budapest site</h2>
 
+          <h2>Creative Code Budapest site</h2>
+          <progressive-image
+            src="../assets/explorations/ccbp"
+            width="512"
+            height="298"
+            alt="Creative Code Budapest homepage, a glitch collage with the name stacked in three black bars"
+          ></progressive-image>
+          <p>CCBP is a meetup a good friend organizes.</p>
           <p>
             <a class="underline" href="https://www.creativecodebudapest.com"
               >creativecodebudapest.com</a
-            ><icon-external class="inline"></icon-external>
-          </p>
-          <p>CCBP is a meetup a good friend organizes.</p>
-          <p>
-            Developed with Gatsby and Netlify CMS back in 2019. I remember
+            >
+            was developed with Gatsby and Netlify CMS back in 2019. I remember
             spending an unreasonable amount of time on the layout grid to make
             the site responsive the way I wanted.
           </p>
           <p>I took most of the photos on the site too.</p>
+          <h2>True scroll-back header</h2>
+          <p>
+            A scroll-back header hides when you scroll down to give content more
+            room, and slides back into view when you scroll up.
+          </p>
+          <p>
+            I've seen so many bad implementations of this back when I worked at
+            media companies, that I created my own version with native scroll
+            instead of weird entry and exit animations.
+          </p>
+          <div class="exploration-container scroll-back">
+            <div class="scroll-back-viewport" data-scroll-back>
+              <div id="sticky-container">
+                <header>
+                  This header scrolls back with native scrolling behaviour when
+                  you scroll up mid-page.
+                </header>
+              </div>
+              <pre>
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.
+Scroll me.</pre
+              >
+            </div>
+          </div>
+          <p>
+            <a
+              class="underline"
+              href="https://codepen.io/danielpeger/pen/yLaapWe"
+              >See this on Codepen</a
+            ><icon-external class="inline"></icon-external>
+          </p>
+          <h2>Voronoi circle</h2>
+          <p>
+            I'm creating a geometry plot library for my master thesis at the
+            moment, and i'm discovering some cool math on the way. What you see
+            here is a
+            <a
+              class="underline"
+              href="https://en.wikipedia.org/wiki/Voronoi_diagram"
+              >Voronoi diagram</a
+            >
+            of 4 orbiting points inside a
+            <a
+              class="underline"
+              href="https://en.wikipedia.org/wiki/Poincar%C3%A9_disk_model"
+              >Poincaré disk</a
+            >.
+          </p>
+          <voronoi-circle
+            role="img"
+            aria-label="Hyperbolic Voronoi diagram of four sites orbiting inside a circle"
+          ></voronoi-circle>
         </article>
       </main>
     </div>
     <script type="module" src="../icons/icons.js"></script>
+    <script
+      type="module"
+      src="explorations/voronoi-circle/voronoi-circle.js"
+    ></script>
     <script type="module" src="explorations/tick-wheel.js"></script>
+    <script type="module" src="explorations/scroll-back.js"></script>
     <script type="module" src="../lightbox/lightbox.js"></script>
   </body>
 </html>
