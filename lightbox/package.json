@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "encode": "node encode-full.mjs"
+    "encode": "node encode-full.mjs",
+    "encode:progressive": "node encode-progressive.mjs"
   },
   "dependencies": {
     "@ramka/react": "^0.0.1",
