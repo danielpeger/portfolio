@@ -15,11 +15,6 @@
   transform: scaleX(-1);
 }
 
-.hero {
-  height: 283px;
-  background: var(--color-placeholder);
-}
-
 main {
   margin-top: 32px;
   display: flex;
