@@ -78,56 +78,52 @@ function separate(p, q) {
   q.a = Math.atan2(qy + uy * push, qx + ux * push);
 }
 
-// scale, strokePx, half, pad, then 4 sites as vec4 (xy used). 80 bytes.
-const UNIFORM_FLOATS = 20;
+const VERT = `#version 300 es
+precision highp float;
 
-const SHADER = `
-struct Uniforms {
-  scale: f32,
-  stroke_px: f32,
-  half: f32,
-  pad: f32,
-  sites: array<vec4f, 4>,
-}
+uniform float u_half;
 
-@group(0) @binding(0) var<uniform> u: Uniforms;
+out vec2 v_world;
 
-struct VSOut {
-  @builtin(position) position: vec4f,
-  @location(0) world: vec2f,
-}
-
-@vertex
-fn vs(@builtin(vertex_index) index: u32) -> VSOut {
-  var clip = vec2f(-1.0, -1.0);
-  if (index == 1u) {
-    clip = vec2f(3.0, -1.0);
-  } else if (index == 2u) {
-    clip = vec2f(-1.0, 3.0);
+void main() {
+  vec2 clip = vec2(-1.0, -1.0);
+  if (gl_VertexID == 1) {
+    clip = vec2(3.0, -1.0);
+  } else if (gl_VertexID == 2) {
+    clip = vec2(-1.0, 3.0);
   }
-  var out: VSOut;
-  out.position = vec4f(clip, 0.0, 1.0);
-  out.world = clip * u.half;
-  return out;
+  gl_Position = vec4(clip, 0.0, 1.0);
+  v_world = clip * u_half;
+}
+`;
+
+const FRAG = `#version 300 es
+precision highp float;
+
+uniform float u_scale;
+uniform float u_stroke_px;
+uniform vec2 u_sites[4];
+
+in vec2 v_world;
+out vec4 frag_color;
+
+vec2 cconj(vec2 a) {
+  return vec2(a.x, -a.y);
 }
 
-fn cconj(a: vec2f) -> vec2f {
-  return vec2f(a.x, -a.y);
+vec2 cmul(vec2 a, vec2 b) {
+  return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
 }
 
-fn cmul(a: vec2f, b: vec2f) -> vec2f {
-  return vec2f(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
-}
-
-fn pseudo_hyperbolic(z: vec2f, a: vec2f) -> f32 {
-  let num = z - a;
-  let den = vec2f(1.0, 0.0) - cmul(z, cconj(a));
+float pseudo_hyperbolic(vec2 z, vec2 a) {
+  vec2 num = z - a;
+  vec2 den = vec2(1.0, 0.0) - cmul(z, cconj(a));
   return length(num) / max(length(den), 1e-5);
 }
 
-fn line_coverage(dist_px: f32, stroke_px: f32) -> f32 {
-  let half_w = stroke_px * 0.5;
-  let aa = 0.75;
+float line_coverage(float dist_px, float stroke_px) {
+  float half_w = stroke_px * 0.5;
+  float aa = 0.75;
   return 1.0 - smoothstep(max(half_w - aa, 0.0), half_w + aa, dist_px);
 }
 
@@ -135,30 +131,30 @@ fn line_coverage(dist_px: f32, stroke_px: f32) -> f32 {
 // disk that bisector is a circle orthogonal to the unit circle (or a diameter
 // when |a| = |b|). |F2-F1|/|∇F| only linearizes one pair, so it kinks where
 // three edges meet; distance to the real circles miters cleanly.
-fn bisector_dist(z: vec2f, a: vec2f, b: vec2f) -> f32 {
-  let a2 = dot(a, a);
-  let b2 = dot(b, b);
-  let denom = a2 - b2;
+float bisector_dist(vec2 z, vec2 a, vec2 b) {
+  float a2 = dot(a, a);
+  float b2 = dot(b, b);
+  float denom = a2 - b2;
   if (abs(denom) < 1e-6) {
-    let delta = b - a;
-    let nlen = length(delta);
+    vec2 delta = b - a;
+    float nlen = length(delta);
     if (nlen < 1e-8) {
       return 1e5;
     }
     return abs(dot(z, delta / nlen));
   }
-  let c = (a * (1.0 - b2) - b * (1.0 - a2)) / denom;
-  let rad = sqrt(max(dot(c, c) - 1.0, 0.0));
+  vec2 c = (a * (1.0 - b2) - b * (1.0 - a2)) / denom;
+  float rad = sqrt(max(dot(c, c) - 1.0, 0.0));
   return abs(length(z - c) - rad);
 }
 
-fn voronoi_dist(z: vec2f, a0: vec2f, a1: vec2f, a2: vec2f, a3: vec2f) -> f32 {
-  let d0 = pseudo_hyperbolic(z, a0);
-  let d1 = pseudo_hyperbolic(z, a1);
-  let d2 = pseudo_hyperbolic(z, a2);
-  let d3 = pseudo_hyperbolic(z, a3);
-  var nearest = a0;
-  var best = d0;
+float voronoi_dist(vec2 z, vec2 a0, vec2 a1, vec2 a2, vec2 a3) {
+  float d0 = pseudo_hyperbolic(z, a0);
+  float d1 = pseudo_hyperbolic(z, a1);
+  float d2 = pseudo_hyperbolic(z, a2);
+  float d3 = pseudo_hyperbolic(z, a3);
+  vec2 nearest = a0;
+  float best = d0;
   if (d1 < best) {
     best = d1;
     nearest = a1;
@@ -176,57 +172,85 @@ fn voronoi_dist(z: vec2f, a0: vec2f, a1: vec2f, a2: vec2f, a3: vec2f) -> f32 {
   );
 }
 
-fn sample_stroke(
-  z: vec2f,
-  a0: vec2f, a1: vec2f, a2: vec2f, a3: vec2f,
-  inv_pix: f32,
-  stroke_px: f32,
-) -> f32 {
-  let r = length(z);
-  let cells = voronoi_dist(z, a0, a1, a2, a3);
-  let circle = abs(r - 1.0);
+float sample_stroke(
+  vec2 z,
+  vec2 a0, vec2 a1, vec2 a2, vec2 a3,
+  float inv_pix,
+  float stroke_px
+) {
+  float r = length(z);
+  float cells = voronoi_dist(z, a0, a1, a2, a3);
+  float circle = abs(r - 1.0);
   // Clip Voronoi edges to the disk, then union with the unit circle so
   // T-junctions use the same distance field as the Y-vertices.
-  let graph = min(circle, max(cells, r - 1.0));
+  float graph = min(circle, max(cells, r - 1.0));
   return line_coverage(graph * inv_pix, stroke_px);
 }
 
-@fragment
-fn fs(input: VSOut) -> @location(0) vec4f {
-  let z = input.world / u.scale;
-  let a0 = u.sites[0].xy / u.scale;
-  let a1 = u.sites[1].xy / u.scale;
-  let a2 = u.sites[2].xy / u.scale;
-  let a3 = u.sites[3].xy / u.scale;
+void main() {
+  vec2 z = v_world / u_scale;
+  vec2 a0 = u_sites[0] / u_scale;
+  vec2 a1 = u_sites[1] / u_scale;
+  vec2 a2 = u_sites[2] / u_scale;
+  vec2 a3 = u_sites[3] / u_scale;
 
-  let r = length(z);
-  let dx = dpdx(z);
-  let dy = dpdy(z);
-  let pix = max(0.5 * (length(dx) + length(dy)), 1e-8);
+  float r = length(z);
+  vec2 dx = dFdx(z);
+  vec2 dy = dFdy(z);
+  float pix = max(0.5 * (length(dx) + length(dy)), 1e-8);
 
-  if (r > 1.0 + (u.stroke_px * 0.5 + 2.0) * pix) {
+  if (r > 1.0 + (u_stroke_px * 0.5 + 2.0) * pix) {
     discard;
   }
 
-  let inv_pix = 1.0 / pix;
-  var stroke = 0.0;
-  stroke += sample_stroke(z + (-0.25) * dx + (-0.25) * dy, a0, a1, a2, a3, inv_pix, u.stroke_px);
-  stroke += sample_stroke(z + (0.25) * dx + (-0.25) * dy, a0, a1, a2, a3, inv_pix, u.stroke_px);
-  stroke += sample_stroke(z + (-0.25) * dx + (0.25) * dy, a0, a1, a2, a3, inv_pix, u.stroke_px);
-  stroke += sample_stroke(z + (0.25) * dx + (0.25) * dy, a0, a1, a2, a3, inv_pix, u.stroke_px);
+  float inv_pix = 1.0 / pix;
+  float stroke = 0.0;
+  stroke += sample_stroke(z + (-0.25) * dx + (-0.25) * dy, a0, a1, a2, a3, inv_pix, u_stroke_px);
+  stroke += sample_stroke(z + (0.25) * dx + (-0.25) * dy, a0, a1, a2, a3, inv_pix, u_stroke_px);
+  stroke += sample_stroke(z + (-0.25) * dx + (0.25) * dy, a0, a1, a2, a3, inv_pix, u_stroke_px);
+  stroke += sample_stroke(z + (0.25) * dx + (0.25) * dy, a0, a1, a2, a3, inv_pix, u_stroke_px);
   stroke *= 0.25;
-  return vec4f(0.0, 0.0, 0.0, stroke);
+  frag_color = vec4(0.0, 0.0, 0.0, stroke);
 }
 `;
 
+function compileShader(gl, type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(shader);
+    gl.deleteShader(shader);
+    const kind = type === gl.VERTEX_SHADER ? "vertex" : "fragment";
+    throw new Error(`voronoi: ${kind} shader\n${log}`);
+  }
+  return shader;
+}
+
+function createProgram(gl) {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, VERT);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG);
+  const program = gl.createProgram();
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(program);
+    gl.deleteProgram(program);
+    throw new Error(`voronoi: link\n${log}`);
+  }
+  return program;
+}
+
 class VoronoiSketch extends HTMLElement {
   #canvas;
-  #device;
-  #context;
-  #uniformBuffer;
-  #uniforms;
-  #pipeline;
-  #bindGroup;
+  #gl;
+  #program;
+  #vao;
+  #locs;
+  #sites;
   #frame = 0;
   #token = 0;
 
@@ -245,75 +269,7 @@ class VoronoiSketch extends HTMLElement {
     }
 
     const token = ++this.#token;
-    this.#boot(token);
-  }
-
-  disconnectedCallback() {
-    this.#token++;
-    cancelAnimationFrame(this.#frame);
-    this.#device?.destroy();
-    this.#device = null;
-  }
-
-  async #boot(token) {
-    const gpu = navigator.gpu;
-    if (!gpu) {
-      console.warn("voronoi: WebGPU is not available");
-      return;
-    }
-
-    const adapter = await gpu.requestAdapter();
-    if (!adapter || token !== this.#token) return;
-
-    const device = await adapter.requestDevice();
-    if (token !== this.#token) {
-      device.destroy();
-      return;
-    }
-
-    const format = gpu.getPreferredCanvasFormat();
-    const context = this.#canvas.getContext("webgpu");
-    context.configure({ device, format, alphaMode: "premultiplied" });
-
-    const shader = device.createShaderModule({ label: "voronoi", code: SHADER });
-    const compiled = await shader.getCompilationInfo();
-    const errors = compiled.messages.filter((message) => message.type === "error");
-    if (errors.length) {
-      for (const message of errors) console.error(message.message);
-      device.destroy();
-      return;
-    }
-    if (token !== this.#token) {
-      device.destroy();
-      return;
-    }
-
-    const pipeline = device.createRenderPipeline({
-      layout: "auto",
-      vertex: { module: shader, entryPoint: "vs" },
-      fragment: {
-        module: shader,
-        entryPoint: "fs",
-        targets: [{ format }],
-      },
-      primitive: { topology: "triangle-list" },
-    });
-
-    const uniformBuffer = device.createBuffer({
-      size: UNIFORM_FLOATS * 4,
-      usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
-    });
-    const bindGroup = device.createBindGroup({
-      layout: pipeline.getBindGroupLayout(0),
-      entries: [{ binding: 0, resource: { buffer: uniformBuffer } }],
-    });
-
-    this.#device = device;
-    this.#context = context;
-    this.#uniformBuffer = uniformBuffer;
-    this.#uniforms = new Float32Array(UNIFORM_FLOATS);
-    this.#pipeline = pipeline;
-    this.#bindGroup = bindGroup;
+    if (!this.#gl && !this.#boot()) return;
 
     let start = 0;
     const frame = (now) => {
@@ -325,7 +281,47 @@ class VoronoiSketch extends HTMLElement {
     this.#frame = requestAnimationFrame(frame);
   }
 
+  disconnectedCallback() {
+    this.#token++;
+    cancelAnimationFrame(this.#frame);
+  }
+
+  #boot() {
+    const gl = this.#canvas.getContext("webgl2", {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+    });
+    if (!gl) {
+      console.warn("voronoi: WebGL2 is not available");
+      return false;
+    }
+
+    let program;
+    try {
+      program = createProgram(gl);
+    } catch (error) {
+      console.error(error);
+      return false;
+    }
+
+    this.#gl = gl;
+    this.#program = program;
+    this.#vao = gl.createVertexArray();
+    this.#locs = {
+      scale: gl.getUniformLocation(program, "u_scale"),
+      strokePx: gl.getUniformLocation(program, "u_stroke_px"),
+      half: gl.getUniformLocation(program, "u_half"),
+      sites: gl.getUniformLocation(program, "u_sites[0]"),
+    };
+    this.#sites = new Float32Array(8);
+    return true;
+  }
+
   #draw(seconds) {
+    const gl = this.#gl;
     const dpr = window.devicePixelRatio || 1;
     const pixels = Math.max(1, Math.round(CANVAS_SIZE * dpr));
     if (this.#canvas.width !== pixels || this.#canvas.height !== pixels) {
@@ -333,34 +329,23 @@ class VoronoiSketch extends HTMLElement {
       this.#canvas.height = pixels;
     }
 
-    const data = this.#uniforms;
-    data[0] = SCALE;
-    data[1] = STROKE_CSS_PX * dpr;
-    data[2] = HALF;
-    const sites = sitePositions(seconds);
-    for (let i = 0; i < sites.length; i++) {
-      const o = 4 + i * 4;
-      data[o] = sites[i][0] * SCALE;
-      data[o + 1] = sites[i][1] * SCALE;
-    }
-    this.#device.queue.writeBuffer(this.#uniformBuffer, 0, data);
+    gl.viewport(0, 0, pixels, pixels);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(this.#program);
+    gl.bindVertexArray(this.#vao);
+    gl.uniform1f(this.#locs.scale, SCALE);
+    gl.uniform1f(this.#locs.strokePx, STROKE_CSS_PX * dpr);
+    gl.uniform1f(this.#locs.half, HALF);
 
-    const encoder = this.#device.createCommandEncoder();
-    const pass = encoder.beginRenderPass({
-      colorAttachments: [
-        {
-          view: this.#context.getCurrentTexture().createView(),
-          loadOp: "clear",
-          storeOp: "store",
-          clearValue: { r: 0, g: 0, b: 0, a: 0 },
-        },
-      ],
-    });
-    pass.setPipeline(this.#pipeline);
-    pass.setBindGroup(0, this.#bindGroup);
-    pass.draw(3);
-    pass.end();
-    this.#device.queue.submit([encoder.finish()]);
+    const sites = sitePositions(seconds);
+    const data = this.#sites;
+    for (let i = 0; i < sites.length; i++) {
+      data[i * 2] = sites[i][0] * SCALE;
+      data[i * 2 + 1] = sites[i][1] * SCALE;
+    }
+    gl.uniform2fv(this.#locs.sites, data);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }
 
