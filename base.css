@@ -134,16 +134,24 @@ strong {
   font-variation-settings: "wght" var(--weight-medium);
 }
 
-ul {
+ul,
+ol {
   margin: 0;
   padding: 0 0 0 1.25em;
-  list-style: disc;
   color: var(--color-muted);
   font-weight: var(--weight-body);
   font-variation-settings: "wght" var(--weight-body);
   text-align: left;
   hyphens: auto;
   -webkit-hyphens: auto;
+}
+
+ul {
+  list-style: disc;
+}
+
+ol {
+  list-style: decimal;
 }
 
 li + li {
