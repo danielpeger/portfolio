@@ -1,10 +1,9 @@
 // Writes the page sizes and the lightbox original next to a source image.
-// assets/ladu.png → assets/ladu/512.avif, 1024.avif, 1536.avif, full.avif
+// assets/ladu/hero/original.png → assets/ladu/hero/512.avif, 1024.avif, 1536.avif, full.avif
 //
 // Widths match the page: 512, and the 2× and 3× sources. Height follows
 // the source aspect ratio. full.avif keeps the original pixel size.
 
-import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -23,9 +22,7 @@ const avif = {
 };
 
 for (const source of sources) {
-  const parsed = path.parse(source);
-  const dir = path.join(parsed.dir, parsed.name);
-  await mkdir(dir, { recursive: true });
+  const dir = path.dirname(source);
 
   const meta = await sharp(source).metadata();
   const ratio = meta.height / meta.width;

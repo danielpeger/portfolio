@@ -1,10 +1,9 @@
-// Writes <folder>/full.avif next to a source image.
-// assets/gizmodo/sketches.jpg → assets/gizmodo/sketches/full.avif
+// Writes full.avif next to a source image.
+// assets/kinja/sketches/original.jpg → assets/kinja/sketches/full.avif
 //
 // Original pixel size, 4:4:4, high quality. The article keeps using
 // 512.avif / 1024.avif / 1536.avif. The lightbox loads full.avif.
 
-import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -16,10 +15,8 @@ if (sources.length === 0) {
 }
 
 for (const source of sources) {
-  const parsed = path.parse(source);
-  const dir = path.join(parsed.dir, parsed.name);
+  const dir = path.dirname(source);
   const out = path.join(dir, "full.avif");
-  await mkdir(dir, { recursive: true });
   await sharp(source)
     .avif({
       quality: 70,
