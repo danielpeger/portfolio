@@ -91,7 +91,7 @@ class BeforeAfter extends HTMLElement {
         bottom: 0;
         left: var(--split, 50%);
         width: 2px;
-        background: #000;
+        background: var(--color-muted);
         transform: translateX(-50%);
         pointer-events: none;
       }
