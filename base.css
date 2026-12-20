@@ -162,7 +162,8 @@ icon-arrow,
 icon-external,
 icon-play,
 icon-pause,
-icon-spinner {
+icon-spinner,
+icon-quote {
   display: block;
   width: 19px;
   height: 19px;
@@ -174,7 +175,8 @@ icon-arrow svg,
 icon-external svg,
 icon-play svg,
 icon-pause svg,
-icon-spinner svg {
+icon-spinner svg,
+icon-quote svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -202,8 +204,13 @@ icon-spinner {
   }
 }
 
-icon-arrow {
+icon-arrow,
+icon-quote {
   color: var(--color-text);
+}
+
+blockquote {
+  margin: 0;
 }
 
 icon-external,

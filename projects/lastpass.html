@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-US">
   <head>
     <meta charset="utf-8" />
@@ -13,7 +13,10 @@
       name="robots"
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
-    <link rel="canonical" href="https://www.danielpeger.xyz/projects/lastpass" />
+    <link
+      rel="canonical"
+      href="https://www.danielpeger.xyz/projects/lastpass"
+    />
     <link rel="author" href="https://www.danielpeger.xyz/" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -90,7 +93,9 @@
   </head>
   <body>
     <div class="page">
-      <a class="home" href="../index.html"><icon-arrow></icon-arrow>Daniel Péger</a>
+      <a class="home" href="../index.html"
+        ><icon-arrow></icon-arrow>Daniel Péger</a
+      >
       <progressive-image
         src="../assets/lastpass/hero"
         width="512"
@@ -98,13 +103,53 @@
         alt="LastPass"
       ></progressive-image>
       <main>
-        <h1>LastPass</h1>
+        <h1>LastPass Admin Dashboard</h1>
         <article>
           <p>
-            LastPass outgrew its Admin Console landing page. We designed a new
-            one from first principles.
+            LastPass outgrew its Admin Console dashboard. In 2026, I designed a
+            new one from first principles.
           </p>
-          <p>This page is a placeholder for the case study.</p>
+          <h2>Password management is becoming a commodity</h2>
+          <p>
+            LastPass was one of the first well-known password managers, but
+            everyone and their mother makes a password manager nowadays.
+          </p>
+          <p>
+            To stay relevant, LastPass is expanding into broader security
+            tooling — AI and SaaS application monitoring, shadow IT detection,
+            access governance, VPN.
+          </p>
+          <p>
+            The Admin Console is where LastPass business admins manage all this.
+            Provision users, configure policies, monitoring application security
+            and set application usage rules.
+          </p>
+          <h2>The dashboard lagged behind</h2>
+          <p>
+            The first screen admins saw represented a fraction of what the
+            product could do. It was all about password management, end-user
+            password manager adoption, and password security.
+          </p>
+          <figure>
+            <progressive-image
+              src="../assets/lastpass/before"
+              width="512"
+              height="410"
+              alt="LastPass Admin Console adoption dashboard"
+            ></progressive-image>
+            <figcaption>LastPass adoption dashboard</figcaption>
+          </figure>
+          <p>
+            We set out to increase product surface. We phrased the purpose of
+            the dashboard as the following:
+          </p>
+          <blockquote>
+            <icon-quote></icon-quote>
+            <p>
+              Provide an at-a-glance view of the current state of the product(s)
+              and surface critical actions the admin should take immediately.
+            </p>
+          </blockquote>
         </article>
       </main>
     </div>

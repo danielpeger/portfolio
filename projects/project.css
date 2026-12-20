@@ -63,6 +63,26 @@ article [data-ramka-trigger]:has(before-after) {
   cursor: col-resize;
 }
 
+article blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+article blockquote p {
+  margin: 0;
+  padding-left: 24px;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  font-variation-settings: "wght" var(--weight-medium);
+  font-size: 18px;
+  line-height: 24px;
+  text-align: left;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
 article figure {
   display: flex;
   flex-direction: column;

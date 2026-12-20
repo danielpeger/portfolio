@@ -370,10 +370,13 @@
 
       .quote {
         margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
       }
 
       .quote-text {
-        position: relative;
+        padding-left: 24px;
         color: var(--color-text);
         font-weight: var(--weight-medium);
         font-variation-settings: "wght" var(--weight-medium);
@@ -383,14 +386,9 @@
         -webkit-hyphens: none;
       }
 
-      .quote-text::before {
-        content: "“";
-        position: absolute;
-        right: 100%;
-      }
-
       .quote-author {
         margin-top: 2px;
+        padding-left: 24px;
         color: var(--color-muted);
         font-size: 14px;
         font-weight: var(--weight-body);
@@ -496,8 +494,7 @@
                 ></progressive-image>
               </a>
               <p>
-                LastPass outgrew its Admin Console landing page. We designed a
-                new one from first principles.
+                LastPass Admin Console dashboard and data visualization system.
               </p>
               <a class="text-link" href="projects/lastpass.html">
                 Read case study
@@ -534,7 +531,7 @@
                 ></progressive-image>
               </a>
               <p>
-                Redesigned Gizmodo navigation for improved brand discoverability
+                Gizmodo navigation redesign for improved brand discoverability
                 and reader experience.
               </p>
               <a class="text-link" href="projects/kinja.html">
@@ -643,18 +640,21 @@
           </div>
           <div class="quote-list">
             <blockquote class="quote">
+              <icon-quote></icon-quote>
               <p class="quote-text">
                 It’s easy to make things hard, but hard to make things easy.”
               </p>
               <footer class="quote-author">Jos de Blok</footer>
             </blockquote>
             <blockquote class="quote">
+              <icon-quote></icon-quote>
               <p class="quote-text">
                 A question-asker becomes a question-answerer.”
               </p>
               <footer class="quote-author">Stephen J. Dubner</footer>
             </blockquote>
             <blockquote class="quote">
+              <icon-quote></icon-quote>
               <p class="quote-text">
                 What one person expects of another can come to serve as a
                 self-fulfilling prophecy.”
@@ -662,6 +662,7 @@
               <footer class="quote-author">Robert Rosenthal</footer>
             </blockquote>
             <blockquote class="quote">
+              <icon-quote></icon-quote>
               <p class="quote-text">
                 The opposite of play is not work. The opposite of play is
                 depression.”
@@ -669,6 +670,7 @@
               <footer class="quote-author">Brian Sutton-Smith</footer>
             </blockquote>
             <blockquote class="quote">
+              <icon-quote></icon-quote>
               <p class="quote-text">
                 Happiness is when what you think, what you say, and what you do
                 are in harmony.”
