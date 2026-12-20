@@ -164,6 +164,31 @@ article table.learnings td {
   padding: 16px 0;
 }
 
+article table.results {
+  table-layout: fixed;
+}
+
+article table.results td {
+  border-bottom: none;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+article table.results td:not(:last-child) {
+  padding-right: 16px;
+  border-right: 1px solid var(--color-border);
+}
+
+article table.results td:not(:first-child) {
+  padding-left: 16px;
+}
+
+article table.results .ban {
+  font-size: 24px;
+  line-height: 28px;
+  color: var(--color-text);
+}
+
 .exploration-container {
   display: flex;
   justify-content: center;
