@@ -58,6 +58,11 @@ article progressive-video:not([data-lightbox="off"]) {
   cursor: zoom-in;
 }
 
+article before-after:not([data-lightbox="off"]),
+article [data-ramka-trigger]:has(before-after) {
+  cursor: col-resize;
+}
+
 article figure {
   display: flex;
   flex-direction: column;

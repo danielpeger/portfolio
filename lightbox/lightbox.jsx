@@ -14,31 +14,74 @@ import { createRoot } from "react-dom/client";
 import * as Lightbox from "@ramka/react/lightbox";
 
 const MEDIA =
-  ".page > progressive-image, article progressive-image, article progressive-video";
+  ".page > progressive-image, article progressive-image, article progressive-video, article before-after";
+
+function figureCaption(el) {
+  return (el.closest("figure")?.querySelector("figcaption")?.textContent || "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function stillSlide(el, folder, alt, caption, trigger) {
+  const raw = folder ?? "";
+  return {
+    el,
+    video: false,
+    trigger,
+    crossfade: trigger && el.tagName === "BEFORE-AFTER" ? "both" : undefined,
+    src: `${raw.replace(/\/$/, "")}/full.avif`,
+    alt: alt ?? "",
+    width: Number(el.getAttribute("width")),
+    height: Number(el.getAttribute("height")),
+    caption: caption || undefined,
+  };
+}
 
 function collectSlides() {
   return [...document.querySelectorAll(MEDIA)]
     .filter((el) => el.getAttribute("data-lightbox") !== "off")
-    .map((el) => {
+    .flatMap((el) => {
+      if (el.tagName === "BEFORE-AFTER") {
+        const shared = figureCaption(el);
+        return [
+          stillSlide(
+            el,
+            el.getAttribute("before"),
+            el.getAttribute("alt-before"),
+            el.getAttribute("data-caption-before") || shared,
+            true,
+          ),
+          stillSlide(
+            el,
+            el.getAttribute("after"),
+            el.getAttribute("alt-after"),
+            el.getAttribute("data-caption-after") || shared,
+            false,
+          ),
+        ];
+      }
+
       const video = el.tagName === "PROGRESSIVE-VIDEO";
       const raw = el.getAttribute("src") ?? "";
-      const figure = el.closest("figure");
       const caption = (
         el.getAttribute("data-caption") ||
-        figure?.querySelector("figcaption")?.textContent ||
+        figureCaption(el) ||
         ""
       )
         .replace(/\s+/g, " ")
         .trim();
-      return {
-        el,
-        video,
-        src: video ? raw : `${raw.replace(/\/$/, "")}/full.avif`,
-        alt: el.getAttribute("alt") ?? "",
-        width: Number(el.getAttribute("width")),
-        height: Number(el.getAttribute("height")),
-        caption: caption || undefined,
-      };
+      return [
+        {
+          el,
+          video,
+          trigger: true,
+          src: video ? raw : `${raw.replace(/\/$/, "")}/full.avif`,
+          alt: el.getAttribute("alt") ?? "",
+          width: Number(el.getAttribute("width")),
+          height: Number(el.getAttribute("height")),
+          caption: caption || undefined,
+        },
+      ];
     })
     .filter((slide) => slide.src && slide.width > 0 && slide.height > 0);
 }
@@ -278,6 +321,7 @@ function PageTrigger({ item, index }) {
   return createPortal(
     <Lightbox.Trigger
       index={index}
+      crossfade={item.crossfade}
       aria-label={item.alt || item.caption || (item.video ? "Video" : "Image")}
     >
       {({ imageRef, morphRef }) => (
@@ -298,7 +342,9 @@ function Adopted({ element, imageRef, morphRef }) {
 
   useLayoutEffect(() => {
     morphRef(element);
-    const img = element.shadowRoot?.querySelector("img");
+    const img =
+      element.shadowRoot?.querySelector("img.before-image") ??
+      element.shadowRoot?.querySelector("img");
     if (img) imageRef(img);
     return () => {
       morphRef(null);
@@ -317,6 +363,7 @@ function App({ items }) {
     <Lightbox.Root
       license="gpl"
       loop={several}
+      morphTo="closest"
       onBeforeOpen={({ destination, signal }) =>
         waitForVideoFrame(destination, signal)
       }
@@ -324,9 +371,11 @@ function App({ items }) {
         destination?.querySelector("video")?.pause();
       }}
     >
-      {items.map((item, i) => (
-        <PageTrigger key={item.src} item={item} index={i} />
-      ))}
+      {items.map((item, i) =>
+        item.trigger ? (
+          <PageTrigger key={item.src} item={item} index={i} />
+        ) : null,
+      )}
       <Lightbox.Portal>
         <Lightbox.Backdrop className="lb-backdrop" />
         <Lightbox.Content className="lb-content" aria-label="Viewer">
