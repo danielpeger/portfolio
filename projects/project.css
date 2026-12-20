@@ -118,10 +118,15 @@ article table.learnings td:first-child {
 }
 
 article table.learnings td:last-child {
-  width: 220px;
+  width: 43%;
   padding-left: 0;
   text-align: left;
   white-space: normal;
+}
+
+article table.learnings [data-ramka-trigger],
+article table.learnings progressive-image {
+  width: 100%;
 }
 
 article table.learnings strong {
@@ -142,28 +147,6 @@ article table.learnings p {
 article table.learnings q {
   font-style: italic;
   quotes: "“" "”";
-}
-
-@media (max-width: 559px) {
-  article table.learnings,
-  article table.learnings thead,
-  article table.learnings tbody,
-  article table.learnings tr,
-  article table.learnings th,
-  article table.learnings td {
-    display: block;
-    width: 100%;
-  }
-
-  article table.learnings td:first-child {
-    padding-right: 0;
-    border-bottom: 0;
-  }
-
-  article table.learnings td:last-child {
-    width: 100%;
-    padding-top: 0;
-  }
 }
 
 article table.learnings th {

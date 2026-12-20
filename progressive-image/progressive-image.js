@@ -56,7 +56,9 @@ class ProgressiveImage extends HTMLElement {
     img.alt = this.getAttribute("alt") ?? "";
     img.width = width;
     img.height = height;
-    img.sizes = `(max-width: ${width}px) 100vw, ${width}px`;
+    img.sizes =
+      this.getAttribute("sizes") ??
+      `(max-width: ${width}px) 100vw, ${width}px`;
     img.decoding = "async";
     img.loading = this.getAttribute("loading") ?? "lazy";
 

@@ -23,9 +23,12 @@ function collectSlides() {
       const video = el.tagName === "PROGRESSIVE-VIDEO";
       const raw = el.getAttribute("src") ?? "";
       const figure = el.closest("figure");
-      const caption = figure
-        ?.querySelector("figcaption")
-        ?.textContent.replace(/\s+/g, " ")
+      const caption = (
+        el.getAttribute("data-caption") ||
+        figure?.querySelector("figcaption")?.textContent ||
+        ""
+      )
+        .replace(/\s+/g, " ")
         .trim();
       return {
         el,
@@ -110,9 +113,9 @@ function CloseIcon() {
   );
 }
 
-// Cap a video at one device pixel per source pixel. Its width attribute is
-// the file size. Stills use Media's fit-box; their full.avif size is not
-// known until that file loads, which is ramka's own decode wait.
+// Cap a slide at one device pixel per source pixel. A video's width
+// attribute is the file size. A still's full.avif size is read once that
+// file loads.
 function useDevicePixelRatio() {
   const [dpr, setDpr] = useState(() => window.devicePixelRatio || 1);
 
@@ -139,6 +142,55 @@ function waitForVideoFrame(destination, signal) {
     video.addEventListener("loadeddata", finish, { once: true });
     signal.addEventListener("abort", finish, { once: true });
   });
+}
+
+function nativeCap(width, height, dpr) {
+  return {
+    maxWidth: `${width / dpr}px`,
+    maxHeight: `${height / dpr}px`,
+    minWidth: 0,
+    minHeight: 0,
+  };
+}
+
+function StillSlide({ item, dpr }) {
+  const imgRef = useRef(null);
+  const [native, setNative] = useState(null);
+
+  const rememberNative = useCallback((img) => {
+    if (!(img?.naturalWidth > 0)) return;
+    setNative((prev) =>
+      prev?.width === img.naturalWidth && prev?.height === img.naturalHeight
+        ? prev
+        : { width: img.naturalWidth, height: img.naturalHeight },
+    );
+  }, []);
+
+  useLayoutEffect(() => {
+    rememberNative(imgRef.current);
+  }, [item.src, rememberNative]);
+
+  const width = native?.width ?? item.width;
+  const height = native?.height ?? item.height;
+
+  return (
+    <Lightbox.Media
+      width={width}
+      height={height}
+      style={native ? nativeCap(width, height, dpr) : undefined}
+    >
+      <img
+        ref={imgRef}
+        src={item.src}
+        alt={item.alt}
+        width={item.width}
+        height={item.height}
+        loading="eager"
+        decoding="async"
+        onLoad={(event) => rememberNative(event.currentTarget)}
+      />
+    </Lightbox.Media>
+  );
 }
 
 function VideoSlide({ item, active, dpr }) {
@@ -190,12 +242,7 @@ function VideoSlide({ item, active, dpr }) {
     <Lightbox.Media
       width={item.width}
       height={item.height}
-      style={{
-        maxWidth: `${item.width / dpr}px`,
-        maxHeight: `${item.height / dpr}px`,
-        minWidth: 0,
-        minHeight: 0,
-      }}
+      style={nativeCap(item.width, item.height, dpr)}
     >
       <video
         ref={videoRef}
@@ -304,16 +351,7 @@ function App({ items }) {
                       )
                     : (
                         <Lightbox.Zoom>
-                          <Lightbox.Media width={item.width} height={item.height}>
-                            <img
-                              src={item.src}
-                              alt={item.alt}
-                              width={item.width}
-                              height={item.height}
-                              loading="eager"
-                              decoding="async"
-                            />
-                          </Lightbox.Media>
+                          <StillSlide item={item} dpr={dpr} />
                         </Lightbox.Zoom>
                       )}
                 </Lightbox.Item>
@@ -389,7 +427,7 @@ style.textContent = `
   .lb-backdrop {
     position: fixed;
     inset: 0;
-    background: #fff;
+    background: var(--color-bg);
     z-index: 20;
   }
 
@@ -398,7 +436,7 @@ style.textContent = `
     inset: 0;
     z-index: 21;
     display: flex;
-    color: #000;
+    color: var(--color-text);
     outline: none;
   }
 
@@ -428,8 +466,8 @@ style.textContent = `
     height: 48px;
     padding: 0;
     border: 0;
-    background: #fff;
-    color: #000;
+    background: var(--color-bg);
+    color: var(--color-text);
     cursor: pointer;
   }
 
@@ -465,7 +503,7 @@ style.textContent = `
   .lb-prev:focus-visible,
   .lb-next:focus-visible,
   .lb-close:focus-visible {
-    outline: 1px solid #000;
+    outline: 1px solid var(--color-text);
     outline-offset: 2px;
   }
 
@@ -486,7 +524,7 @@ style.textContent = `
     font-weight: var(--weight-body);
     font-variation-settings: "wght" var(--weight-body);
     line-height: normal;
-    color: #000;
+    color: var(--color-text);
     pointer-events: none;
   }
 
