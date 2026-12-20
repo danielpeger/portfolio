@@ -103,14 +103,77 @@ article tbody + tbody th {
   padding-top: 24px;
 }
 
-article th:last-child,
-article td:last-child {
+article table.votes th:last-child,
+article table.votes td:last-child {
   width: 1%;
   padding-left: 16px;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--color-muted);
+}
+
+article table.learnings td:first-child {
+  padding-right: 16px;
+}
+
+article table.learnings td:last-child {
+  width: 220px;
+  padding-left: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+article table.learnings strong {
+  display: block;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+  font-variation-settings: "wght" var(--weight-medium);
+}
+
+article table.learnings p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 16px;
+  text-align: left;
+  hyphens: manual;
+}
+
+article table.learnings q {
+  font-style: italic;
+  quotes: "“" "”";
+}
+
+@media (max-width: 559px) {
+  article table.learnings,
+  article table.learnings thead,
+  article table.learnings tbody,
+  article table.learnings tr,
+  article table.learnings th,
+  article table.learnings td {
+    display: block;
+    width: 100%;
+  }
+
+  article table.learnings td:first-child {
+    padding-right: 0;
+    border-bottom: 0;
+  }
+
+  article table.learnings td:last-child {
+    width: 100%;
+    padding-top: 0;
+  }
+}
+
+article table.learnings th {
+  font-weight: var(--weight-medium);
+  font-size: 16px;
+  line-height: 21px;
+}
+
+article table.learnings td {
+  padding: 16px 0;
 }
 
 .exploration-container {
