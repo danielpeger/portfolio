@@ -78,9 +78,9 @@ article blockquote p {
   font-variation-settings: "wght" var(--weight-medium);
   font-size: 18px;
   line-height: 24px;
-  text-align: left;
-  hyphens: none;
-  -webkit-hyphens: none;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 article figure {
