@@ -106,8 +106,8 @@
         <h1>LastPass Admin Dashboard</h1>
         <article>
           <p>
-            LastPass outgrew its Admin Console dashboard. In 2026, I designed a
-            new one from first principles.
+            LastPass outgrew its Admin Console dashboard. I designed a new one
+            from first principles.
           </p>
           <h2>Password management is becoming a commodity</h2>
           <p>
@@ -137,12 +137,12 @@
               height="410"
               alt="LastPass Admin Console adoption dashboard"
             ></progressive-image>
-            <figcaption>LastPass adoption dashboard</figcaption>
+            <figcaption>
+              One of the previous LastPass admin dashboards
+            </figcaption>
           </figure>
-          <p>
-            We set out to increase product surface. We phrased the purpose of
-            the dashboard as the following:
-          </p>
+          <p>We set out to increase product surface.</p>
+          <p>We phrased the purpose of a dashboard as the following:</p>
           <blockquote>
             <icon-quote></icon-quote>
             <p>
@@ -150,6 +150,76 @@
               and surface critical actions the admin should take immediately.
             </p>
           </blockquote>
+          <h2>Admins want names, not numbers</h2>
+          <p>
+            Our UX researcher conducted an unmoderated study with 21
+            participants to understand which metrics admins consider essential.
+          </p>
+          <p>
+            The results: breached passwords, top security risks, users with
+            password issues, and top riskiest users are must-have metrics.
+            Business Max subscribers also prioritized policy gaps, security
+            score, and new SaaS apps detected.
+          </p>
+          <p>
+            The biggest takeaway: every metric should resolve to a list of named
+            users. "7 breached passwords" is meaningless; "7 users with breached
+            passwords — here they are" is actionable.
+          </p>
+          <h2>Three meaningfully different concepts</h2>
+          <p>
+            To map out solutions and understand tradeoffs, I created 3 initial
+            wireframes.
+          </p>
+          <figure>
+            <progressive-image
+              src="../assets/lastpass/briefing"
+              width="512"
+              height="410"
+              alt="Wireframes of the Briefing: a since-last-visit summary, needs-attention tasks, security score, at-risk users, breached passwords, adoption funnel, and shadow IT exposure"
+            ></progressive-image>
+            <figcaption>The Briefing</figcaption>
+          </figure>
+          <p>
+            The Briefing focuses on events over time and answers "What happened
+            since I was last here?". The insight behind this is
+            <strong>most admins visit the console about once a month</strong>,
+            therefore deltas provide better context than point-in-time metrics.
+            The concept includes a natural language summary at the top.
+          </p>
+          <figure>
+            <progressive-image
+              src="../assets/lastpass/people-map"
+              width="512"
+              height="410"
+              alt="Wireframes of The People Map: users who need attention, at-risk users, inactive users, shadow IT exposure, and healthy users"
+            ></progressive-image>
+            <figcaption>The People Map</figcaption>
+          </figure>
+          <p>
+            The People Map doubles down on the user-centered framing. It answers
+            "Who needs my attention?". Every notification and alert is tied to a
+            user.
+          </p>
+          <figure>
+            <progressive-image
+              src="../assets/lastpass/check-in"
+              width="512"
+              height="410"
+              alt="Wireframes of The Check-In: a five-step admin flow from responding to urgent issues to a done summary with PDF and email actions"
+            ></progressive-image>
+            <figcaption>The Check-In</figcaption>
+          </figure>
+          <p>
+            The Check-In induces peace-of-mind by covering everything you need
+            to check regurarly in a step-by-step wizard. When done it provides
+            an exportable audit summary.
+          </p>
+          <h2>Admins already arrive with a job to be done</h2>
+          <p>
+            A consequential research project about jobs to be done concluded as
+            I prepared the wireframes.
+          </p>
         </article>
       </main>
     </div>
