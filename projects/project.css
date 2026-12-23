@@ -73,7 +73,7 @@ article blockquote {
 }
 
 article blockquote icon-quote + icon-quote {
-  transform: scaleX(-1);
+  transform: scale(-1);
 }
 
 article blockquote p {
