@@ -65,14 +65,20 @@ article [data-ramka-trigger]:has(before-after) {
 
 article blockquote {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 2px;
+  row-gap: 8px;
   margin: 0;
 }
 
+article blockquote icon-quote + icon-quote {
+  transform: scaleX(-1);
+}
+
 article blockquote p {
+  flex: 1 0 100%;
   margin: 0;
-  padding-left: 24px;
   color: var(--color-text);
   font-weight: var(--weight-medium);
   font-variation-settings: "wght" var(--weight-medium);
